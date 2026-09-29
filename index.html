@@ -854,6 +854,27 @@
   .contact-form input::placeholder, .contact-form textarea::placeholder{color:var(--muted2);}
   .cf-submit{align-self:center; margin-top:4px;}
   .cf-note{text-align:center; font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--muted2); margin-top:2px;}
+  .cf-chips{display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-bottom:2px;}
+  .cf-chip{
+    font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--muted); background:var(--panel2);
+    border:1px solid var(--line); border-radius:100px; padding:6px 12px; cursor:pointer;
+    transition:border-color .18s ease, color .18s ease;
+  }
+  .cf-chip:hover{border-color:var(--cyan); color:var(--cyan);}
+  .cf-chip.active{border-color:var(--cyan); color:var(--cyan); background:rgba(34,229,201,0.1);}
+  .cf-chips-label{font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--muted2); text-align:center; margin-bottom:9px;}
+  .cf-trust{
+    text-align:center; font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--cyan);
+    margin-top:10px; display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .cf-trust .cf-trust-dot{width:6px; height:6px; border-radius:50%; background:#6FDB8F; box-shadow:0 0 6px 1px rgba(111,219,143,0.7);}
+  .cf-success{
+    display:none; background:rgba(34,229,201,0.08); border:1px solid rgba(34,229,201,0.35);
+    border-radius:12px; padding:20px 22px; text-align:center; margin-top:4px;
+  }
+  .cf-success.show{display:block;}
+  .cf-success-title{font-family:'Space Grotesk'; font-weight:700; font-size:15px; color:var(--cyan); margin-bottom:6px;}
+  .cf-success-text{font-size:13px; color:var(--muted); line-height:1.6;}
 
   /* ============ EDUCATION + TIMELINE ============ */
   .edu-card{
@@ -1139,6 +1160,7 @@
           <li>Team Leadership &amp; Mentoring</li>
           <li>Stakeholder Reporting</li>
         </ul>
+        <p style="margin-top:18px;"><strong style="color:var(--text);">Client impact:</strong> governance spanning 62 countries, more than 11,000 assets tracked, and reporting cycles cut from four hours to under ten minutes through Power Platform automation, delivered for Fortune 500 accounts including Philips, Robeco, Belron, Green Cargo, Dnata, and Telent. This same approach is now available as a fractional engagement for teams that need it without hiring full time.</p>
       </div>
     </div>
     <div class="chart-panel reveal">
@@ -1620,8 +1642,8 @@
       <h2>Have a process that<br>shouldn't be manual anymore?</h2>
       <p>Whether it's asset &amp; configuration tracking, a Power Apps workflow, or a Python reporting pipeline, I'd be glad to look at your specific requirements and tell you honestly how I'd approach it.</p>
       <div class="contact-ctas">
-        <a href="#" id="downloadResumeBtn" class="btn btn-solid" data-cursor="EXECUTE">Download Resume (PDF)</a>
-        <a href="#" id="downloadPdfBtn" class="btn btn-solid" data-cursor="EXECUTE">Download Full Portfolio (PDF)</a>
+        <a href="#" id="downloadResumeBtn" class="btn btn-ghost" data-cursor="EXECUTE">Download Resume (PDF)</a>
+        <a href="#" id="downloadPdfBtn" class="btn btn-ghost" data-cursor="EXECUTE">Download Full Portfolio (PDF)</a>
         <a href="https://www.upwork.com/freelancers/~0175ff9acc2891312a?mp_source=share" target="_blank" rel="noopener" class="btn btn-ghost" data-cursor="EXECUTE" data-direct-link>Message on Upwork</a>
       </div>
 
@@ -1641,11 +1663,23 @@
             <label for="cfEmail" class="sr-only">Your email</label>
             <input type="email" id="cfEmail" placeholder="Your email" required>
           </div>
+          <div class="cf-chips-label">Pick what's closest, or just type below</div>
+          <div class="cf-chips">
+            <button type="button" class="cf-chip" data-msg="I need help cleaning up and governing our IT asset and CMDB data.">ITAM / CMDB cleanup</button>
+            <button type="button" class="cf-chip" data-msg="I'd like a Power Apps tool built for a workflow my team currently does by hand.">Power Apps build</button>
+            <button type="button" class="cf-chip" data-msg="We have a monthly report that takes hours to produce manually. I want it automated.">Reporting automation</button>
+            <button type="button" class="cf-chip" data-msg="I'm hiring for an ITAM or ServiceNow role and would like to talk about availability.">Hiring / contract role</button>
+          </div>
           <label for="cfMessage" class="sr-only">What are you looking to automate?</label>
-          <textarea id="cfMessage" placeholder="What are you looking to automate?" rows="4" required></textarea>
+          <textarea id="cfMessage" placeholder="What are you looking to automate? (optional)" rows="4"></textarea>
           <button type="submit" class="btn btn-solid cf-submit">Send Message</button>
-          <div class="cf-note">Sends directly, no email app needed.</div>
+          <div class="cf-note">Sends directly, no email app needed. Name and email are all that's required.</div>
+          <div class="cf-trust"><span class="cf-trust-dot"></span><span>I read and reply to every message personally, usually within 24 hours.</span></div>
         </form>
+        <div class="cf-success" id="cfSuccess">
+          <div class="cf-success-title">Message received</div>
+          <div class="cf-success-text">Thanks for reaching out. It has landed in my inbox and I'll reply personally, usually within 24 hours. If it's urgent, you can also reach me on WhatsApp at +91 99526 66424.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -2056,6 +2090,28 @@
   (function contactForm(){
     const form = document.getElementById('contactForm');
     if(!form) return;
+    const successPanel = document.getElementById('cfSuccess');
+    function track(name, params){ if(typeof gtag === 'function'){ gtag('event', name, params || {}); } }
+
+    // Quick-select chips: removes the blank-textarea problem that stalls first-time visitors
+    form.querySelectorAll('.cf-chip').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        const box = document.getElementById('cfMessage');
+        form.querySelectorAll('.cf-chip').forEach(function(c){ c.classList.remove('active'); });
+        chip.classList.add('active');
+        box.value = chip.getAttribute('data-msg');
+        track('form_topic_select', {topic: chip.textContent.trim().slice(0,40)});
+        box.focus();
+      });
+    });
+
+    // form_start fires once, on the first real interaction with any field
+    let started = false;
+    form.addEventListener('focusin', function(){
+      if(started) return;
+      started = true;
+      track('form_start', {form: 'portfolio_contact'});
+    });
     const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw44_5VmcbEtRBwNghIaRWKRvu3fkk9ViaR-ouHHXJkGX0FKPseWImOuXbtyqELTaKNdA/exec';
     const submitBtn = form.querySelector('.cf-submit');
     const originalBtnText = submitBtn.textContent;
@@ -2087,6 +2143,12 @@
       .then(function(){
         submitBtn.textContent = '✓ Message Sent';
         form.reset();
+        form.querySelectorAll('.cf-chip').forEach(function(c){ c.classList.remove('active'); });
+        if(successPanel){
+          form.style.display = 'none';
+          successPanel.classList.add('show');
+          successPanel.scrollIntoView({behavior:'smooth', block:'center'});
+        }
         setTimeout(function(){
           submitBtn.textContent = originalBtnText;
           submitBtn.disabled = false;
